@@ -1,6 +1,6 @@
 import { Text, View } from "react-native";
 
-export default function SignUn() {
+export default function SignUp() {
   return (
     <View>
       <Text>Cadastrar...</Text>
