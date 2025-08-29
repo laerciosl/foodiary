@@ -1,6 +1,6 @@
 import { Controller, useFormContext } from "react-hook-form";
-import { OptionsSelector } from "../components/OptionsSelector";
-import { SignUpFormData } from "../components/SignUpSteps/signUpSchema";
+import { OptionsSelector } from "../OptionsSelector";
+import { SignUpFormData } from "./signUpSchema";
 
 export function GoalStep() {
   const form = useFormContext<SignUpFormData>();
