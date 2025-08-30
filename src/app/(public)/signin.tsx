@@ -2,12 +2,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { router } from "expo-router";
 import { ArrowLeftIcon } from "lucide-react-native";
 import { Controller, useForm } from "react-hook-form";
-import { View } from "react-native";
+import { Alert, View } from "react-native";
 import z from "zod";
 
 import { AuthLayout } from "../../components/AuthLayout";
 import { Button } from "../../components/Button";
 import { Input } from "../../components/Input";
+import { useAuth } from "../../hooks/useAuth";
 import { colors } from "../../styles/colors";
 
 const schema = z.object({
@@ -24,7 +25,16 @@ export default function SignIn() {
     },
   });
 
-  const handleSubmit = form.handleSubmit(() => {});
+  const { signIn } = useAuth();
+
+  const handleSubmit = form.handleSubmit(async (formData) => {
+    try {
+      await signIn(formData);
+    } catch (errror) {
+      console.error(errror);
+      Alert.alert("Credenciais Inválidas!");
+    }
+  });
 
   return (
     <AuthLayout
