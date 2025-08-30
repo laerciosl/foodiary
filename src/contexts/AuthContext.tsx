@@ -1,4 +1,6 @@
-import { createContext, useCallback } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { createContext, useState } from "react";
+import { httpClient } from "../services/httpClient";
 
 type SignInParams = {
   email: string;
@@ -28,17 +30,30 @@ interface IAuthContextValue {
 export const AuthContext = createContext({} as IAuthContextValue);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const signIn = useCallback(async (params: SignInParams) => {
-    console.log(params);
-  }, []);
+  const [token, setToken] = useState<string | null>(null);
 
-  const signUp = useCallback(async (params: SignUpParams) => {
-    console.log(params);
-  }, []);
+  const { mutateAsync: signIn } = useMutation({
+    mutationFn: async (params: SignInParams) => {
+      const { data } = await httpClient.post("/signin", params);
+      setToken(data.token);
+    },
+  });
+
+  const { mutateAsync: signUp } = useMutation({
+    mutationFn: async (params: SignUpParams) => {
+      const { data } = await httpClient.post("/signup", params);
+      setToken(data.token);
+    },
+  });
 
   return (
     <AuthContext.Provider
-      value={{ isLoggedIn: false, isLoading: false, signIn, signUp }}
+      value={{
+        isLoggedIn: !!token,
+        isLoading: false,
+        signIn,
+        signUp,
+      }}
     >
       {children}
     </AuthContext.Provider>

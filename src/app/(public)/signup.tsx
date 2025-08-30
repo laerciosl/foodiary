@@ -127,7 +127,11 @@ export default function SignUp() {
           </Button>
 
           {isLastStep ? (
-            <Button className="flex-1" onPress={handleSubmit}>
+            <Button
+              className="flex-1"
+              onPress={handleSubmit}
+              loading={form.formState.isSubmitting}
+            >
               Criar conta
             </Button>
           ) : (
