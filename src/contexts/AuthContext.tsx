@@ -1,8 +1,17 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { createContext, useCallback, useEffect, useState } from "react";
 
 import { httpClient } from "../services/httpClient";
+type User = {
+  name: string;
+  id: string;
+  email: string;
+  calories: number;
+  proteins: number;
+  carbohydrates: number;
+  fats: number;
+};
 
 type SignInParams = {
   email: string;
@@ -23,6 +32,7 @@ type SignUpParams = {
   };
 };
 interface IAuthContextValue {
+  user: User | null;
   isLoggedIn: boolean;
   isLoading: boolean;
   signIn(params: SignInParams): Promise<void>;
@@ -54,6 +64,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!token) {
         return;
       }
+
+      httpClient.defaults.headers.common["Authorization"] = `Bearer ${token}`;
       await AsyncStorage.setItem(TOKEN_STORAGE_KEY, token);
     }
 
@@ -74,8 +86,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     },
   });
 
+  const { data: user } = useQuery({
+    enabled: !!token,
+    queryKey: ["user"],
+    queryFn: async () => {
+      try {
+        const { data } = await httpClient.get<{ user: User }>("/me");
+        const { user } = data;
+
+        return user;
+      } catch (error) {
+        console.error(error);
+      }
+    },
+  });
+
   const signOut = useCallback(async () => {
     setToken(null);
+    httpClient.defaults.headers.common["Authorization"] = null;
     await AsyncStorage.removeItem(TOKEN_STORAGE_KEY);
   }, []);
 
@@ -84,6 +112,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       value={{
         isLoggedIn: !!token,
         isLoading: isLoadingToken,
+        user: user ?? null,
         signIn,
         signUp,
         signOut,
