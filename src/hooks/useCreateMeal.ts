@@ -8,8 +8,13 @@ type CreateMealResponse = {
   mealId: string;
 };
 
-export function useCreateMeal(fileType: "image/jpeg" | "audio/m4a") {
-  const { mutateAsync: createMeal } = useMutation({
+type CreateMealParams = {
+  fileType: "image/jpeg" | "audio/m4a";
+  onSuccess(mealId: string): void;
+};
+
+export function useCreateMeal({ fileType, onSuccess }: CreateMealParams) {
+  const { mutateAsync: createMeal, isPending } = useMutation({
     mutationFn: async (uri: string) => {
       const { data } = await httpClient.post<CreateMealResponse>("/meals", {
         fileType,
@@ -19,10 +24,16 @@ export function useCreateMeal(fileType: "image/jpeg" | "audio/m4a") {
         httpMethod: "PUT",
         uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT,
       });
+
+      return { mealId: data.mealId };
+    },
+    onSuccess: ({ mealId }) => {
+      onSuccess(mealId);
     },
   });
 
   return {
     createMeal,
+    isLoading: isPending,
   };
 }
