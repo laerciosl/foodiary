@@ -69,19 +69,16 @@ export function MealsList() {
   const { data: meals } = useQuery({
     queryKey: ["meals"],
     queryFn: async () => {
-      try {
-        const { data } = await httpClient.get<{ meals: Meals }>("/meals", {
-          params: {
-            date: "2025-07-20",
-          },
-        });
+      const { data } = await httpClient.get<{ meals: Meals[] }>("/meals", {
+        params: {
+          date: "2025-09-01",
+        },
+      });
 
-        return data.meals;
-      } catch (error) {
-        console.error(error);
-      }
+      return data.meals;
     },
   });
+
   return (
     <FlatList
       data={meals}

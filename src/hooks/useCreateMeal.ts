@@ -14,7 +14,7 @@ type CreateMealParams = {
 };
 
 export function useCreateMeal({ fileType, onSuccess }: CreateMealParams) {
-  const { mutateAsync: createMeal, isPending } = useMutation({
+  const { mutateAsync, isPending } = useMutation({
     mutationFn: async (uri: string) => {
       const { data } = await httpClient.post<CreateMealResponse>("/meals", {
         fileType,
@@ -33,7 +33,7 @@ export function useCreateMeal({ fileType, onSuccess }: CreateMealParams) {
   });
 
   return {
-    createMeal,
+    createMeal: mutateAsync,
     isLoading: isPending,
   };
 }
